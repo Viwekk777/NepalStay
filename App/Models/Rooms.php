@@ -98,22 +98,30 @@ private function normalizeImagePath(?string $path): ?string
     }
 
     if (str_starts_with($normalized, '/Assets/images/')) {
-        return $normalized;
+        $imageName = basename($normalized);
+        $optimizedImages = [
+            'DoubleSuite.jpg' => 'DoubleSuite.webp',
+            'family suite.jpg' => 'family-suite.webp',
+            'MountainView.webp' => 'MountainView-800.webp',
+        ];
+        return isset($optimizedImages[$imageName])
+            ? '/Assets/images/' . $optimizedImages[$imageName]
+            : $normalized;
     }
 
     if (str_starts_with($normalized, 'Assets/images/')) {
-        return '/' . $normalized;
+        return $this->normalizeImagePath('/' . $normalized);
     }
 
     if (str_starts_with($normalized, '/images/')) {
-        return '/Assets' . $normalized;
+        return $this->normalizeImagePath('/Assets' . $normalized);
     }
 
     if (str_starts_with($normalized, 'images/')) {
-        return '/Assets/' . $normalized;
+        return $this->normalizeImagePath('/Assets/' . $normalized);
     }
 
-    return '/Assets/images/' . ltrim(basename($normalized), '/');
+    return $this->normalizeImagePath('/Assets/images/' . ltrim(basename($normalized), '/'));
 }
 
 

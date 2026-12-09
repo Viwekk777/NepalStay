@@ -12,6 +12,27 @@ if (!function_exists('ns_e')) {
     function ns_date(string $value): string { try { return (new DateTimeImmutable($value))->format('d M Y'); } catch (Throwable $e) { return $value; } }
     function ns_input(array $values, string $key, string $default = ''): string { return isset($values[$key]) && is_string($values[$key]) ? $values[$key] : $default; }
     function ns_status(string $status): string { return in_array($status, ['pending', 'confirmed', 'cancelled'], true) ? $status : 'other'; }
+    function ns_image_details(string $path): array {
+        $imagePath = parse_url($path, PHP_URL_PATH);
+        $imageName = is_string($imagePath) ? basename($imagePath) : '';
+        $images = [
+            'bg-640.webp' => ['/Assets/images/bg-1024.webp', '/Assets/images/bg.jpg', '/Assets/images/bg-640.webp 640w, /Assets/images/bg-1024.webp 1024w, /Assets/images/bg-1600.webp 1600w', 1024, 512, '100vw'],
+            'bg-1024.webp' => ['/Assets/images/bg-1024.webp', '/Assets/images/bg.jpg', '/Assets/images/bg-640.webp 640w, /Assets/images/bg-1024.webp 1024w, /Assets/images/bg-1600.webp 1600w', 1024, 512, '100vw'],
+            'bg.jpg' => ['/Assets/images/bg-1024.webp', '/Assets/images/bg.jpg', '/Assets/images/bg-640.webp 640w, /Assets/images/bg-1024.webp 1024w, /Assets/images/bg-1600.webp 1600w', 1024, 512, '100vw'],
+            'MountainView.webp' => ['/Assets/images/MountainView-800.webp', '/Assets/images/MountainView.webp', '/Assets/images/MountainView-480.webp 480w, /Assets/images/MountainView-800.webp 800w', 800, 522, '(max-width: 640px) 100vw, 50vw'],
+            'MountainView-480.webp' => ['/Assets/images/MountainView-800.webp', '/Assets/images/MountainView.webp', '/Assets/images/MountainView-480.webp 480w, /Assets/images/MountainView-800.webp 800w', 800, 522, '(max-width: 640px) 100vw, 50vw'],
+            'DoubleSuite.jpg' => ['/Assets/images/DoubleSuite.webp', '/Assets/images/DoubleSuite.jpg', '/Assets/images/DoubleSuite-480.webp 480w, /Assets/images/DoubleSuite.webp 569w', 569, 351, '(max-width: 640px) 100vw, 33vw'],
+            'DoubleSuite.webp' => ['/Assets/images/DoubleSuite.webp', '/Assets/images/DoubleSuite.jpg', '/Assets/images/DoubleSuite-480.webp 480w, /Assets/images/DoubleSuite.webp 569w', 569, 351, '(max-width: 640px) 100vw, 33vw'],
+            'family suite.jpg' => ['/Assets/images/family-suite.webp', '/Assets/images/family suite.jpg', '/Assets/images/family-suite-480.webp 480w, /Assets/images/family-suite.webp 678w', 678, 452, '(max-width: 640px) 100vw, 33vw'],
+            'family-suite.webp' => ['/Assets/images/family-suite.webp', '/Assets/images/family suite.jpg', '/Assets/images/family-suite-480.webp 480w, /Assets/images/family-suite.webp 678w', 678, 452, '(max-width: 640px) 100vw, 33vw'],
+        ];
+        if (isset($images[$imageName]) && !preg_match('#^https?://#i', $path)) {
+            [$src, $fallback, $srcset, $width, $height, $sizes] = $images[$imageName];
+            return compact('src', 'fallback', 'srcset', 'width', 'height', 'sizes');
+        }
+
+        return ['src' => $path, 'fallback' => $path, 'srcset' => '', 'width' => 1200, 'height' => 800, 'sizes' => '100vw'];
+    }
     function ns_icon(string $name): string {
         $paths = [
             'arrow' => '<path d="M4 12h15m-6-6 6 6-6 6"/>',
