@@ -22,8 +22,11 @@ use App\Controllers\AdminController;
 use App\Controllers\Router;
 use App\Controllers\HomeController;
 use App\Controllers\RoomController;
+use App\Controllers\SeoController;
 use App\Controllers\UserController;
 use App\Controllers\PasswordResetController;
+use App\Exceptions\RoomNotFoundException;
+use App\Exceptions\RouteNotFoundException;
 use App\Models\DB;
 use App\Models\Booking;
 use App\Models\User;
@@ -83,24 +86,52 @@ $router->registerRoutes('GET','/verify', [UserController::class, 'verifyUser']);
 $router->registerRoutes('POST','/verify', [UserController::class, 'verifyUser']);
 $router->registerRoutes('GET','/admin/dashboard', [AdminController::class, 'dashboard']);
 $router->registerRoutes('GET','/contact', [HomeController::class, 'contact']);
+$router->registerRoutes('GET','/sitemap.xml', [SeoController::class, 'sitemap']);
 
 
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
 $method = $_SERVER['REQUEST_METHOD'];
 
-
-
-$container->get(DB::class)->getConnection();
-
-// A password change invalidates every existing authenticated session on its next request.
-if (isset($_SESSION['user_id'])) {
-    $sessionUser = $container->get(User::class)->findById((int) $_SESSION['user_id']);
-    $fingerprint = $sessionUser ? hash('sha256', (string) $sessionUser['password_hash']) : '';
-    if (!$sessionUser || !hash_equals($fingerprint, (string) ($_SESSION['auth_password_fingerprint'] ?? ''))) {
-        $_SESSION = [];
-        session_regenerate_id(true);
-    }
+$nonIndexablePaths = [
+    '/book',
+    '/booking',
+    '/availability',
+    '/register',
+    '/login',
+    '/forgot-password',
+    '/reset-password',
+    '/logout',
+    '/profile',
+    '/my-bookings',
+    '/edit-profile',
+    '/verify-email-change',
+    '/verify',
+    '/admin/dashboard',
+];
+if (in_array($uri, $nonIndexablePaths, true)) {
+    header('X-Robots-Tag: noindex, nofollow');
 }
 
-$router ->resolve($method, $uri);
+try {
+    // A password change invalidates every existing authenticated session on its next request.
+    if (isset($_SESSION['user_id'])) {
+        $sessionUser = $container->get(User::class)->findById((int) $_SESSION['user_id']);
+        $fingerprint = $sessionUser ? hash('sha256', (string) $sessionUser['password_hash']) : '';
+        if (!$sessionUser || !hash_equals($fingerprint, (string) ($_SESSION['auth_password_fingerprint'] ?? ''))) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+        }
+    }
+
+    $router->resolve($method, $uri);
+} catch (RouteNotFoundException|RoomNotFoundException|InvalidArgumentException) {
+    http_response_code(404);
+    header('X-Robots-Tag: noindex, nofollow');
+    require __DIR__ . '/../Views/404.php';
+} catch (Throwable $exception) {
+    error_log('NepalStay application: ' . $exception->getMessage());
+    http_response_code(500);
+    header('X-Robots-Tag: noindex, nofollow');
+    require __DIR__ . '/../Views/500.php';
+}

@@ -1,6 +1,12 @@
 <?php
 require_once __DIR__ . '/helpers.php';
 $pageTitle = $pageTitle ?? 'A little closer to the Himalayas';
+$pageDescription = $pageDescription ?? 'Explore NepalStay rooms in Pokhara, Nepal, compare room details and nightly rates, and check availability for your dates.';
+$robots = $robots ?? 'noindex, nofollow';
+$canonicalUrl = isset($canonicalPath) && str_starts_with($robots, 'index')
+    ? ns_site_url((string) $canonicalPath)
+    : null;
+$socialImage = ns_site_url('/Assets/images/bg.jpg');
 $activeNav = $activeNav ?? '';
 $isSignedIn = isset($_SESSION['user_id']);
 ?>
@@ -10,12 +16,26 @@ $isSignedIn = isset($_SESSION['user_id']);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#243c32">
-    <meta name="description" content="Discover NepalStay. Explore rooms, plan your dates, and reserve your Himalayan escape in Pokhara, Nepal.">
+    <meta name="description" content="<?= ns_e($pageDescription) ?>">
+    <meta name="robots" content="<?= ns_e($robots) ?>">
     <title><?= ns_e($pageTitle) ?> — NepalStay</title>
+    <?php if ($canonicalUrl !== null): ?><link rel="canonical" href="<?= ns_e($canonicalUrl) ?>"><?php endif; ?>
+    <meta property="og:site_name" content="NepalStay">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_NP">
+    <meta property="og:title" content="<?= ns_e($pageTitle) ?> | NepalStay">
+    <meta property="og:description" content="<?= ns_e($pageDescription) ?>">
+    <meta property="og:image" content="<?= ns_e($socialImage) ?>">
+    <?php if ($canonicalUrl !== null): ?><meta property="og:url" content="<?= ns_e($canonicalUrl) ?>"><?php endif; ?>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= ns_e($pageTitle) ?> | NepalStay">
+    <meta name="twitter:description" content="<?= ns_e($pageDescription) ?>">
+    <meta name="twitter:image" content="<?= ns_e($socialImage) ?>">
+    <?php if (!empty($preloadImage)): ?><link rel="preload" as="image" href="<?= ns_e($preloadImage) ?>" type="image/webp" fetchpriority="high"><?php endif; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/Assets/CSS/style.css?v=20261008-design1">
+    <link rel="stylesheet" href="/Assets/CSS/style.css?v=20261209-seo">
     <script src="/Assets/JS/site.js?v=20261008-design1" defer></script>
 </head>
 <body class="<?= ns_e($pageClass ?? '') ?>">

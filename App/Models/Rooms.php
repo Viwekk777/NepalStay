@@ -41,6 +41,12 @@ public function getAllRooms(): array
     return $rooms;
 
 }
+
+public function getAllRoomIds(): array
+{
+    $stmt = $this->pdo->query('SELECT id FROM rooms ORDER BY id ASC');
+    return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
     
 public function getRoomById(int $id): array|false
 {

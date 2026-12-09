@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nepalstay.bibeklamsal.tech/sitemap.xml

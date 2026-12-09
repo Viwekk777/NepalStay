@@ -36,6 +36,7 @@ class BookingController
             http_response_code(422);
             $errors[] = $e->getMessage();
         }
+        $robots = 'noindex, nofollow';
         require __DIR__ . '/../../Views/rooms.php';
     }
 

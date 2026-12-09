@@ -1,4 +1,11 @@
 <?php
+if (!function_exists('ns_site_url')) {
+    function ns_site_url(string $path = ''): string {
+        $baseUrl = 'https://nepalstay.bibeklamsal.tech';
+        return $baseUrl . ($path === '' ? '/' : '/' . ltrim($path, '/'));
+    }
+}
+
 if (!function_exists('ns_e')) {
     function ns_e(mixed $value): string { return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
     function ns_money(mixed $value): string { return number_format((float) $value, 2); }
